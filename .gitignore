@@ -1,0 +1,13 @@
+node_modules/
+.idea/
+.agentbridge/
+.refact/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+NOTES.md
+*.log
+*.tsbuildinfo

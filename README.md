@@ -33,11 +33,11 @@ Progress is stored in browser `localStorage`; it is not an account, secure recor
 
 ## Simulations and models
 
-| Lab | Core model | Key outputs | Assumptions |
-| --- | --- | --- | --- |
-| Projectile motion | Constant-acceleration kinematics with a quadratic ground-intersection solution | Path, flight time, range, maximum height | No air resistance; constant `g = 9.81 m/s²`; controls specify launch angle and height |
-| Force & acceleration | `a = Fₙₑₜ/m`, starting from rest under constant net force | Acceleration, velocity, signed displacement, velocity-time graph | One-dimensional; no friction; constant net force |
-| Pendulum motion | `T ≈ 2π√(L/g)`, `ω = √(g/L)` | Period, angular frequency, maximum speed, angle-time graph | Small-angle approximation (release angle ≤20°); no pivot friction or air resistance |
+| Lab                  | Core model                                                                     | Key outputs                                                      | Assumptions                                                                           |
+| -------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Projectile motion    | Constant-acceleration kinematics with a quadratic ground-intersection solution | Path, flight time, range, maximum height                         | No air resistance; constant `g = 9.81 m/s²`; controls specify launch angle and height |
+| Force & acceleration | `a = Fₙₑₜ/m`, starting from rest under constant net force                      | Acceleration, velocity, signed displacement, velocity-time graph | One-dimensional; no friction; constant net force                                      |
+| Pendulum motion      | `T ≈ 2π√(L/g)`, `ω = √(g/L)`                                                   | Period, angular frequency, maximum speed, angle-time graph       | Small-angle approximation (release angle ≤20°); no pivot friction or air resistance   |
 
 Each calculation lives in `src/domain/physics.js` and is unit-tested. The learning prompts and controls live in `src/data/simulations.js` so the scientific content is inspectable separately from rendering.
 
