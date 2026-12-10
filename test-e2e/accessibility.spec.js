@@ -9,6 +9,7 @@ const routes = [
   "/#progress",
   "/#about",
 ];
+// 640px and 320px CSS viewports model 200% and 400% reflow from a 1280px desktop layout.
 
 test("all routes meet axe checks and reflow at small CSS viewports", async ({
   page,
@@ -57,17 +58,22 @@ test("keyboard-only path runs an experiment, completes activity, and answers a q
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveClass(/skip-link/);
+  const focusOutline = await page
+    .locator(":focus")
+    .evaluate((element) => getComputedStyle(element).outlineWidth);
+  expect(Number.parseFloat(focusOutline)).toBeGreaterThanOrEqual(3);
   await tabTo(page, 'a[href="#lab/projectile"]');
   await page.keyboard.press("Enter");
   await expect(page.locator("#lab-title")).toHaveText("Projectile motion");
+  await expect(page.locator("#lab-title")).toBeFocused();
 
-  await setNumericByKeyboard(page, "angle", "30");
+  await setNumericByKeyboard(page, "angle", "30", "forward");
   await savePredictionByKeyboard(page, "35.3");
   await runByKeyboard(page);
-  await setNumericByKeyboard(page, "angle", "45");
+  await setNumericByKeyboard(page, "angle", "45", "backward");
   await savePredictionByKeyboard(page, "40.8");
   await runByKeyboard(page);
-  await setNumericByKeyboard(page, "angle", "60");
+  await setNumericByKeyboard(page, "angle", "60", "backward");
   await savePredictionByKeyboard(page, "35.3");
   await runByKeyboard(page);
   await tabTo(page, '[data-action="complete-activity"]');
@@ -76,11 +82,25 @@ test("keyboard-only path runs an experiment, completes activity, and answers a q
   await expect(page.locator(".quiz-summary")).toBeVisible();
 });
 
-async function setNumericByKeyboard(page, key, value) {
+async function setNumericByKeyboard(page, key, value, direction) {
   const selector = `[data-control-number="${key}"]`;
-  await tabTo(page, selector);
+  if (direction === "backward") await shiftTabTo(page, selector);
+  else await tabTo(page, selector);
   await page.keyboard.press("Control+A");
   await page.keyboard.type(value);
+}
+
+/** @param {import("@playwright/test").Page} page @param {string} selector @param {number} maximumTabs */
+async function shiftTabTo(page, selector, maximumTabs = 50) {
+  for (let count = 0; count < maximumTabs; count += 1) {
+    const focused = await page.evaluate(
+      (target) => document.activeElement?.matches(target) ?? false,
+      selector,
+    );
+    if (focused) return;
+    await page.keyboard.press("Shift+Tab");
+  }
+  throw new Error(`Could not reach ${selector} using reverse Tab navigation.`);
 }
 
 async function savePredictionByKeyboard(page, value) {

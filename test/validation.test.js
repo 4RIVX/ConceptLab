@@ -15,4 +15,20 @@ test("stepped input validation rejects off-step, out-of-range, and invalid bound
   assert.equal(isSteppedValueInRange(Number.NaN, 0, 10, 1), false);
   assert.equal(isSteppedValueInRange(1, 0, 10, 0), false);
   assert.equal(isSteppedValueInRange(1, 10, 0, 1), false);
+  assert.equal(
+    isSteppedValueInRange(Number.POSITIVE_INFINITY, 0, 10, 1),
+    false,
+  );
+  assert.equal(
+    isSteppedValueInRange(Number.NEGATIVE_INFINITY, 0, 10, 1),
+    false,
+  );
+  assert.equal(isSteppedValueInRange(-0, 0, 10, 1), true);
+  assert.equal(isSteppedValueInRange("1", 0, 10, 1), false);
+  assert.equal(isSteppedValueInRange(1, 0, Number.POSITIVE_INFINITY, 1), false);
+  assert.equal(
+    isSteppedValueInRange(1, 0, 10, Number.POSITIVE_INFINITY),
+    false,
+  );
+  assert.equal(isSteppedValueInRange(1, 0, 10, -1), false);
 });

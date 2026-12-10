@@ -20,6 +20,7 @@ const browserGlobals = [
   "requestAnimationFrame",
   "TextEncoder",
   "Blob",
+  "getComputedStyle",
 ];
 const nodeGlobals = [
   "process",
