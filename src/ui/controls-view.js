@@ -5,8 +5,8 @@ import { predictionHelp } from "./prediction-view.js";
 /** @typedef {import("../data/simulations.js").SimulationControl} SimulationControl */
 /** @typedef {import("./state.js").AppState} AppState */
 
-/** @param {SimulationControl} control @param {string} id @param {number} value */
-function renderRange(control, id, value) {
+/** @param {SimulationDefinition} simulation @param {SimulationControl} control @param {string} id @param {number} value */
+function renderRange(simulation, control, id, value) {
   return el("input", {
     id: `${id}-range`,
     type: "range",
@@ -15,6 +15,7 @@ function renderRange(control, id, value) {
     step: control.step,
     value,
     "data-control": control.key,
+    "data-simulation": simulation.id,
     "aria-labelledby": `${id}-label`,
     "aria-describedby": `${id}-error`,
     "aria-valuetext": `${formatNumber(value, 2)} ${control.unit}`,
@@ -56,7 +57,7 @@ function renderControl(simulation, control, values) {
   ]);
   return el("div", { className: "control-row" }, [
     label,
-    renderRange(control, id, value),
+    renderRange(simulation, control, id, value),
     scale,
     el("p", {
       className: "field-error",

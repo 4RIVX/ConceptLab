@@ -1,21 +1,10 @@
 import { el, html, svgEl } from "./dom.js";
+import { filterSimulations } from "./library-search.js";
+export { filterSimulations };
 
 /** @typedef {import("../data/simulations.js").SimulationDefinition} SimulationDefinition */
 /** @typedef {import("./state.js").AppState} AppState */
 /** @typedef {import("../domain/progress.js").ProgressData} ProgressData */
-
-/** @param {SimulationDefinition[]} simulations @param {AppState} state @returns {SimulationDefinition[]} */
-export function filterSimulations(simulations, state) {
-  return simulations.filter((simulation) => {
-    const text =
-      `${simulation.title} ${simulation.topic} ${simulation.description}`.toLowerCase();
-    return (
-      text.includes(state.search.toLowerCase()) &&
-      (state.difficulty === "All levels" ||
-        simulation.difficulty === state.difficulty)
-    );
-  });
-}
 
 /** @param {SimulationDefinition} simulation @param {number} index @param {ProgressData} progress */
 function renderCard(simulation, index, progress) {

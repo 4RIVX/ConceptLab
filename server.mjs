@@ -72,6 +72,10 @@ const publicFiles = new Map([
     ["src/ui/library-view.js", "text/javascript; charset=utf-8"],
   ],
   [
+    "/src/ui/library-search.js",
+    ["src/ui/library-search.js", "text/javascript; charset=utf-8"],
+  ],
+  [
     "/src/ui/progress-view.js",
     ["src/ui/progress-view.js", "text/javascript; charset=utf-8"],
   ],
