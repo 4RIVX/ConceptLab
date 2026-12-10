@@ -27,3 +27,7 @@ npm run check
 ```
 
 The local server binds to loopback (`127.0.0.1`) by default. Set `PORT=0` to let the operating system choose an available port, or set a preferred port in a compatible shell. The server prints the exact URL; the application itself makes no remote requests.
+
+## Render deployment
+
+`render.yaml` configures a free Node web service with build checks and `/` as its health check. Create a Blueprint in Render from this repository's `main` branch. The first request after 15 minutes without traffic may take about a minute while the free service wakes; progress remains in the student's browser, not on the service.

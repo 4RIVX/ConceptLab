@@ -77,8 +77,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error("PORT must be 0 (choose an available port) or an integer between 1 and 65535.");
   } else {
     const server = createServer();
-    server.listen(port, "127.0.0.1", () => {
-      console.log(`ConceptLab is running at http://127.0.0.1:${server.address().port}`);
+    const host = process.env.HOST || "127.0.0.1";
+    server.listen(port, host, () => {
+      console.log(`ConceptLab is running at http://${host}:${server.address().port}`);
     });
   }
 }

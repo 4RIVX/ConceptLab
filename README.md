@@ -14,6 +14,12 @@ npm run start
 
 Open <http://127.0.0.1:4173>.
 
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for a free Node web service. In the Render Dashboard, create a Blueprint from this repository and deploy the `main` branch. The build runs `npm run check` and `npm test`; Render then starts the app with its assigned `PORT` and `HOST` settings and checks `/` for health. The server keeps its loopback-only default for local runs.
+
+Render free web services spin down after 15 minutes without traffic and can take about a minute to wake on the next request. ConceptLab does not write user data to the service filesystem: learning progress is stored in each student's browser `localStorage`.
+
 ## Student workflow
 
 1. Explore the concept library by topic, difficulty, or search.

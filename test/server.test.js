@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createServer } from "../server.mjs";
 
 async function withServer(run) {
@@ -43,4 +47,47 @@ test("server rejects traversal paths and unsupported methods", async () => {
     assert.equal(method.status, 405);
     assert.equal(method.headers.get("allow"), "GET, HEAD");
   });
+});
+
+test("server entry point honors the configured host and dynamic port", async (t) => {
+  const serverPath = fileURLToPath(new URL("../server.mjs", import.meta.url));
+  const projectRoot = dirname(serverPath);
+  const child = spawn(process.execPath, [resolve(projectRoot, "server.mjs")], {
+    cwd: projectRoot,
+    env: { ...process.env, HOST: "0.0.0.0", PORT: "0" },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  const output = createInterface({ input: child.stdout });
+  let stderr = "";
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (chunk) => { stderr += chunk; });
+  const exited = new Promise((resolveExit) => child.once("exit", resolveExit));
+
+  t.after(async () => {
+    output.close();
+    if (child.exitCode === null && child.signalCode === null) child.kill();
+    await exited;
+  });
+
+  const line = await new Promise((resolveLine, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Server did not report that it started.")), 5000);
+    timeout.unref();
+    output.once("line", (value) => {
+      clearTimeout(timeout);
+      resolveLine(value);
+    });
+    child.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once("exit", (code) => {
+      clearTimeout(timeout);
+      reject(new Error(`Server exited with code ${code}: ${stderr}`));
+    });
+  });
+
+  const match = line.match(/^ConceptLab is running at http:\/\/0\.0\.0\.0:(\d+)$/);
+  assert.ok(match, `Unexpected startup output: ${line}`);
+  const response = await fetch(`http://127.0.0.1:${match[1]}/`);
+  assert.equal(response.status, 200);
 });

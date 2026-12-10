@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: conceptlab
+    runtime: node
+    plan: free
+    buildCommand: npm run check && npm test
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
