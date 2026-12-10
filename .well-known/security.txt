@@ -1,0 +1,4 @@
+Contact: https://github.com/4RIVX/ConceptLab/security/advisories/new
+Expires: 2027-12-10T00:00:00.000Z
+Policy: https://github.com/4RIVX/ConceptLab/blob/main/SECURITY.md
+Preferred-Languages: en

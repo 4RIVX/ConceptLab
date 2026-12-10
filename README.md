@@ -16,7 +16,7 @@ Open <http://127.0.0.1:4173>.
 
 ## Deploy to Render
 
-The repository includes a `render.yaml` Blueprint for a free Node web service. In the Render Dashboard, create a Blueprint from this repository and deploy the `main` branch. The build runs `npm run check` and `npm test`; Render then starts the app with its assigned `PORT` and `HOST` settings and checks `/` for health. The server keeps its loopback-only default for local runs.
+The repository includes a `render.yaml` Blueprint for a free Node 20 web service. In the Render Dashboard, create a Blueprint from this repository and deploy the `main` branch. The build runs `npm ci --include=dev && npm run verify`; Render then starts the app with its assigned `PORT` and `HOST` settings and checks `/healthz`. The server keeps its loopback-only default for local runs.
 
 Render free web services spin down after 15 minutes without traffic and can take about a minute to wake on the next request. ConceptLab does not write user data to the service filesystem: learning progress is stored in each student's browser `localStorage`.
 
@@ -61,7 +61,7 @@ Physics was selected to keep all simulations in one subject while still offering
 
 ```powershell
 npm test
-npm run check
+npm run verify
 ```
 
 The server serves only the application shell, stylesheet, and explicitly listed ES modules. It accepts `GET` and `HEAD` only. No student inputs are transmitted to a server. Local storage can be edited by the device owner, so it must not be used for sensitive or authoritative records.
