@@ -21,24 +21,40 @@ test("all routes meet axe checks and reflow at small CSS viewports", async ({
       await page.emulateMedia({ colorScheme });
       for (const route of routes) {
         await page.goto(route);
-        await expect(page.locator("main")).toBeVisible();
+        await expect(page.locator("#app > *")).toBeVisible();
         const results = await new AxeBuilder({ page }).analyze();
         expect(
           results.violations,
           `${route} at ${width}px in ${colorScheme}`,
         ).toEqual([]);
-        const horizontalOverflow = await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth >
-            document.documentElement.clientWidth,
-        );
-        expect(horizontalOverflow, `${route} overflows at ${width}px`).toBe(
-          false,
-        );
+        const overflowDetails = await getHorizontalOverflowDetails(page);
+        expect(overflowDetails, `${route} overflows at ${width}px`).toEqual([]);
       }
     }
   }
 });
+
+/** @param {import("@playwright/test").Page} page @returns {Promise<string[]>} */
+async function getHorizontalOverflowDetails(page) {
+  return page.evaluate(() => {
+    const viewportWidth = document.documentElement.clientWidth;
+    return Array.from(document.querySelectorAll("body *"))
+      .filter((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.left < -0.5 || bounds.right > viewportWidth + 0.5;
+      })
+      .slice(0, 10)
+      .map((element) => {
+        const bounds = element.getBoundingClientRect();
+        const className = element.getAttribute("class") ?? "";
+        return (
+          `${element.tagName.toLowerCase()}.${className} ` +
+          `left=${bounds.left.toFixed(1)} right=${bounds.right.toFixed(1)} ` +
+          `width=${bounds.width.toFixed(1)}`
+        );
+      });
+  });
+}
 
 async function tabTo(page, selector, maximumTabs = 50) {
   for (let count = 0; count < maximumTabs; count += 1) {

@@ -2044,18 +2044,34 @@ input[type="range"] {
     gap: 9px;
     grid-template-columns: auto minmax(0, 1fr);
   }
+  .progress-list-item > .card-icon {
+    grid-column: 1;
+    grid-row: 1;
+  }
   .progress-list-item > div {
     min-width: 0;
+    overflow-wrap: anywhere;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .progress-list-score {
+    min-width: 0;
+    grid-column: 2;
+    grid-row: 2;
     overflow-wrap: anywhere;
   }
   .progress-list-item > a {
     grid-column: 2;
-    grid-row: auto;
+    grid-row: 3;
     justify-self: start;
   }
   .recommendation-card {
     align-items: flex-start;
     flex-direction: column;
+  }
+  .recommendation-card > * {
+    min-width: 0;
+    max-width: 100%;
   }
   .progress-list-score {
     font-size: 8px;
