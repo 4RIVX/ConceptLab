@@ -8,7 +8,7 @@ import { projectile } from "./simulations/projectile.js";
 /** @typedef {{ id: string, inputs: Record<string, number>, groupKey?: string, groupLabel?: string, requiresPrediction?: boolean, predictionLabel?: string }} ActivityCheckpoint */
 /** @typedef {{ title: string, goal: string, steps: string[], checkpoints: ActivityCheckpoint[] }} GuidedActivity */
 /** @typedef {{ prompt: string, options: string[], answer: number, explanation: string }} KnowledgeQuestion */
-/** @typedef {{ id: SimulationId, title: string, topic: string, difficulty: "Beginner" | "Intermediate", duration: string, icon: string, description: string, objective: string, formula: string, modelNote: string, controls: SimulationControl[], prediction: PredictionDefinition, activity: GuidedActivity, questions: KnowledgeQuestion[] }} SimulationDefinition */
+/** @typedef {{ id: SimulationId, title: string, topic: string, difficulty: "Beginner" | "Intermediate", duration: string, icon: string, description: string, objective: string, formula: string, modelNote: string, misconception: string, controls: SimulationControl[], prediction: PredictionDefinition, activity: GuidedActivity, questions: KnowledgeQuestion[] }} SimulationDefinition */
 
 /** @type {SimulationDefinition[]} */
 export const SIMULATIONS = [projectile, forces, pendulum];

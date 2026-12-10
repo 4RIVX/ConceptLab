@@ -5,7 +5,28 @@ import { readProgress, writeProgress } from "../domain/progress.js";
 /** @typedef {{ value: number, inputs: Record<string, number> }} SavedPrediction */
 /** @typedef {Record<string, { groupValue: number | null, resultValue: number }>} Observations */
 /** @typedef {{ answers: Array<{ correct: boolean }>, correct: number, total: number }} QuizResult */
-/** @typedef {{ controls: Record<string, Record<string, number>>, predictions: Record<string, SavedPrediction | undefined>, activityObservations: Record<string, Observations | undefined>, selectedAnswers: Record<string, Record<number, number> | undefined>, quizResults: Record<string, QuizResult | undefined>, runCounts: Record<string, number>, storageAvailable: boolean, search: string, difficulty: string }} AppState */
+/** @typedef {{ controls: Record<string, Record<string, number>>, predictions: Record<string, SavedPrediction | undefined>, activityObservations: Record<string, Observations | undefined>, selectedAnswers: Record<string, Record<number, number> | undefined>, quizResults: Record<string, QuizResult | undefined>, runCounts: Record<string, number>, storageAvailable: boolean, search: string, difficulty: string, tourStep: number }} AppState */
+
+const TOUR_STORAGE_KEY = "conceptlab-tour-seen-v1";
+
+/** @returns {boolean} */
+function hasSeenTour() {
+  try {
+    return globalThis.localStorage?.getItem(TOUR_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** @param {AppState} state @returns {void} */
+function rememberTourSeen(state) {
+  state.tourStep = -1;
+  try {
+    globalThis.localStorage?.setItem(TOUR_STORAGE_KEY, "1");
+  } catch {
+    state.tourStep = -1;
+  }
+}
 
 /** @returns {{ state: AppState, progress: ProgressData }} */
 export function createAppState() {
@@ -21,6 +42,7 @@ export function createAppState() {
       storageAvailable: true,
       search: "",
       difficulty: "All levels",
+      tourStep: hasSeenTour() ? -1 : 0,
     },
     progress,
   };
@@ -60,4 +82,15 @@ export function clearSessionState(state) {
   state.selectedAnswers = {};
   state.quizResults = {};
   state.runCounts = {};
+}
+
+/** @param {AppState} state @returns {void} */
+export function advanceTour(state) {
+  if (state.tourStep >= 2) rememberTourSeen(state);
+  else if (state.tourStep >= 0) state.tourStep += 1;
+}
+
+/** @param {AppState} state @returns {void} */
+export function skipTour(state) {
+  rememberTourSeen(state);
 }

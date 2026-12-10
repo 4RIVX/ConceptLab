@@ -13,6 +13,8 @@ export const pendulum = {
   formula: "T ≈ 2π√(L/g) · ω = √(g/L)",
   modelNote:
     "Small-angle approximation (release angle ≤20°); no pivot friction or air resistance. Mass cancels from the ideal period.",
+  misconception:
+    "A heavier bob swings faster. In the ideal small-angle model, the period depends on length and gravity, not bob mass.",
   controls: [
     {
       key: "length",

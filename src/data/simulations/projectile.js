@@ -12,6 +12,8 @@ export const projectile = {
   formula: "x = v₀ cos(θ)t · y = h + v₀ sin(θ)t − ½gt²",
   modelNote:
     "Ideal model: air resistance and object size are ignored; gravity is fixed at 9.81 m/s².",
+  misconception:
+    "A 45° launch always travels farthest. That is true only when launch and landing heights match in this no-drag model.",
   controls: [
     {
       key: "speed",

@@ -82,6 +82,27 @@ test("keyboard-only path runs an experiment, completes activity, and answers a q
   await expect(page.locator(".quiz-summary")).toBeVisible();
 });
 
+test("first-visit tour is skippable and does not trap keyboard focus", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".guided-tour")).toContainText("STEP 1 OF 3");
+  await tabTo(page, '[data-action="next-tour"]');
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".guided-tour")).toContainText("STEP 2 OF 3");
+  await expect(page.locator(".guided-tour")).not.toHaveAttribute(
+    "aria-modal",
+    "true",
+  );
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator('[data-action="skip-tour"]')).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".guided-tour")).toHaveCount(0);
+  await expect(page.locator("#search-input")).toBeFocused();
+  await page.reload();
+  await expect(page.locator(".guided-tour")).toHaveCount(0);
+});
+
 async function setNumericByKeyboard(page, key, value, direction) {
   const selector = `[data-control-number="${key}"]`;
   if (direction === "backward") await shiftTabTo(page, selector);

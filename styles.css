@@ -635,6 +635,35 @@ main {
   font-weight: 700;
   white-space: nowrap;
 }
+.guided-tour {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: 6px;
+}
+.guided-tour h2 {
+  margin: 4px 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 400;
+}
+.guided-tour p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
 .recommendation-card {
   display: flex;
   align-items: center;
@@ -990,6 +1019,29 @@ input[type="range"] {
 }
 .explanation-card {
   border-color: var(--line);
+}
+.misconception-callout,
+.changed-input-comparison {
+  margin-top: 12px;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--amber-soft);
+  border-left: 3px solid var(--amber);
+  border-radius: 4px;
+}
+.misconception-callout p,
+.changed-input-comparison ul {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.changed-input-comparison ul {
+  padding-left: 20px;
+}
+.changed-input-comparison small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
 }
 .visualization-topline {
   display: flex;

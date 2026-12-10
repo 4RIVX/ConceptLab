@@ -12,6 +12,8 @@ export const forces = {
   formula: "a = Fₙₑₜ / m · v = at · Δx = ½at²",
   modelNote:
     "One-dimensional motion from rest with a constant net force; friction is not included.",
+  misconception:
+    "A force is needed to keep an object moving. In this model, net force changes velocity; zero net force means zero acceleration.",
   controls: [
     {
       key: "force",

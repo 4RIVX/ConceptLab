@@ -16,7 +16,13 @@ import { refreshLabResults } from "./lab-view.js";
 import { gradeQuiz } from "./quiz.js";
 import { resolveRoute } from "./router.js";
 import { formatNumber } from "./dom.js";
-import { clearSessionState, ensureControls, saveProgress } from "./state.js";
+import {
+  advanceTour,
+  clearSessionState,
+  ensureControls,
+  saveProgress,
+  skipTour,
+} from "./state.js";
 import { handleChange, handleInput } from "./input-events.js";
 import { downloadProgress } from "./progress-actions.js";
 
@@ -226,6 +232,22 @@ function focusElement(selector) {
   if (element instanceof HTMLElement) element.focus();
 }
 
+/** @param {EventContext} context @returns {void} */
+function advanceFirstVisitTour(context) {
+  advanceTour(context.state);
+  context.render();
+  focusElement(
+    context.state.tourStep < 0 ? "#search-input" : '[data-action="next-tour"]',
+  );
+}
+
+/** @param {EventContext} context @returns {void} */
+function skipFirstVisitTour(context) {
+  skipTour(context.state);
+  context.render();
+  focusElement("#search-input");
+}
+
 /** @type {Map<string, ActionHandler>} */
 const ACTIONS = new Map([
   ["save-prediction", savePrediction],
@@ -235,4 +257,6 @@ const ACTIONS = new Map([
   ["retry-quiz", retryQuiz],
   ["clear-progress", (context) => clearProgress(context)],
   ["export-progress", (context) => downloadProgress(context.progress)],
+  ["next-tour", (context) => advanceFirstVisitTour(context)],
+  ["skip-tour", (context) => skipFirstVisitTour(context)],
 ]);

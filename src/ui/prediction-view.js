@@ -53,9 +53,7 @@ export function renderPredictionComparison(
       "Run recorded. Make a prediction next time and compare it with the model.",
     ]);
   if (predictionIsStale(prediction, values))
-    return el("span", {}, [
-      "Prediction uses different inputs. Save a new estimate for the current settings.",
-    ]);
+    return renderChangedInputs(simulation, prediction, values);
   const actual = getPredictionValue(simulation, result);
   const difference = actual - prediction.value;
   const tolerance = Math.max(
@@ -72,6 +70,24 @@ export function renderPredictionComparison(
       `Prediction: ${formatNumber(prediction.value, 3)} ${simulation.prediction.unit} · Model: ${formatNumber(actual)} ${simulation.prediction.unit}`,
     ]),
     el("small", {}, [message]),
+  ]);
+}
+
+/** @param {SimulationDefinition} simulation @param {NonNullable<SavedPrediction>} prediction @param {Record<string, number>} values @returns {HTMLElement} */
+function renderChangedInputs(simulation, prediction, values) {
+  const changes = simulation.controls
+    .filter((control) => prediction.inputs[control.key] !== values[control.key])
+    .map((control) =>
+      el("li", {}, [
+        `${control.label}: ${formatNumber(prediction.inputs[control.key], 2)} ${control.unit} → ${formatNumber(values[control.key], 2)} ${control.unit}`,
+      ]),
+    );
+  return el("div", { className: "changed-input-comparison" }, [
+    el("strong", {}, ["What changed since the saved prediction?"]),
+    el("ul", {}, changes),
+    el("small", {}, [
+      "These settings differ, so this is not a like-for-like estimate. Save a new prediction to compare fairly.",
+    ]),
   ]);
 }
 

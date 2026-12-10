@@ -69,6 +69,14 @@ function renderExplanation(simulation, result) {
   ]);
 }
 
+/** @param {SimulationDefinition} simulation @returns {HTMLElement} */
+function renderMisconception(simulation) {
+  return el("aside", { className: "misconception-callout" }, [
+    el("strong", {}, ["A common misconception"]),
+    el("p", {}, [simulation.misconception]),
+  ]);
+}
+
 /** @param {SimulationDefinition} simulation @param {SimulationResult} result @param {AppState} state @param {Record<string, number>} values */
 function renderPredictionResult(simulation, result, state, values) {
   const prediction = state.predictions[simulation.id];
@@ -96,6 +104,7 @@ function renderResultsPanel(simulation, result, state, values) {
         renderMetrics(simulation, result),
       ),
       renderExplanation(simulation, result),
+      renderMisconception(simulation),
       el("p", { className: "model-assumption" }, [simulation.modelNote]),
       renderPredictionResult(simulation, result, state, values),
     ],

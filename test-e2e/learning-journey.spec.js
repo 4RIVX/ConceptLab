@@ -153,3 +153,18 @@ test("learner completes three labs, saves progress, and recovers from corrupt st
   );
   await verifyProgressTransfer(page);
 });
+
+test("stale predictions explain which experimental input changed", async ({
+  page,
+}) => {
+  await openLab(page, "projectile", "Projectile motion");
+  await predictAndRun(page, 40.8);
+  await setControl(page, "angle", 30);
+  await page.getByRole("button", { name: /run experiment/i }).click();
+  await expect(page.locator("#prediction-result")).toContainText(
+    "What changed",
+  );
+  await expect(page.locator("#prediction-result")).toContainText(
+    "Launch angle: 45 ° → 30 °",
+  );
+});
