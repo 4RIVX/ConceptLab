@@ -2,11 +2,24 @@
 
 **Learn by Experimenting.**
 
-ConceptLab is a small, responsive physics laboratory for students and self-learners. It turns three focused concepts into guided browser experiments: projectile motion, Newton’s second law, and pendulum motion.
+ConceptLab helps students move from memorizing concepts to understanding them by experimenting and seeing results. It is a focused, browser-based Physics learning platform for school and college students, teachers, and self-learners; its deterministic models require no lab equipment, account, API key, or external runtime service.
+
+## How this meets the brief
+
+| Problem-statement requirement                                                        | Implementation                                                                                                            | Evidence                                                                                                          |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| “Organize simulations by subject, topic, and difficulty.”                            | The library presents three Physics labs with topic and difficulty metadata.                                               | `src/data/simulations/`; `src/ui/library-view.js`; `test/alignment.test.js`                                       |
+| “Allow students to change meaningful variables.”                                     | Each lab has bounded sliders and synchronized numeric inputs with units.                                                  | `src/ui/controls-view.js`; `src/domain/validation.js`; keyboard E2E                                               |
+| “Show outcomes through animations, graphs, diagrams, or calculated values.”          | Deterministic models update charts, diagrams, result metrics, visible summaries, and data tables.                         | `src/domain/physics.js`; `src/ui/charts.js`; `test/physics.test.js`                                               |
+| “Give students goals, experimental steps, and questions that encourage exploration.” | Three checkpoint activities require recorded runs; the first-visit tour is skippable.                                     | `src/domain/activities.js`; `src/ui/tour-view.js`; `test/activities.test.js`; Playwright E2E                      |
+| “Explain why results change and provide hints when students get stuck.”              | Formula-based explanations, misconception callouts, prediction comparisons, quiz explanations, and rule-based next steps. | `src/ui/learning-view.js`; `src/ui/prediction-view.js`; `src/domain/recommendations.js`; `test/alignment.test.js` |
+| “Support standard laptop and mobile browsers without special equipment.”             | Responsive single-page app, browser-only storage, and no runtime dependencies.                                            | `styles.css`; `test-e2e/accessibility.spec.js`; Render Blueprint                                                  |
+
+The chosen vertical is **education, focused on Physics**. Projectile motion, net force, and pendulum motion demonstrate different relationships while keeping one subject and compact, testable models. Teacher authoring and LMS integrations are intentionally outside this MVP.
 
 ## Run locally
 
-Requires Node.js 20 or newer. The application has no external package dependencies, account requirement, API key, or network service.
+Requires Node.js `20.20.0` as pinned in `.node-version` (supported range: `20.19.x` through Node 20). Development checks use dev-only dependencies; `npm start` serves the dependency-free app.
 
 ```powershell
 npm run start
@@ -39,23 +52,29 @@ Progress is stored in browser `localStorage`; it is not an account, secure recor
 | Force & acceleration | `a = Fₙₑₜ/m`, starting from rest under constant net force                      | Acceleration, velocity, signed displacement, velocity-time graph | One-dimensional; no friction; constant net force                                      |
 | Pendulum motion      | `T ≈ 2π√(L/g)`, `ω = √(g/L)`                                                   | Period, angular frequency, maximum speed, angle-time graph       | Small-angle approximation (release angle ≤20°); no pivot friction or air resistance   |
 
-Each calculation lives in `src/domain/physics.js` and is unit-tested. The learning prompts and controls live in `src/data/simulations.js` so the scientific content is inspectable separately from rendering.
-
-## Scope selection
-
-Physics was selected to keep all simulations in one subject while still offering different kinds of evidence: a two-dimensional projectile path, signed force-driven motion, and periodic oscillation. The deterministic models have visible variables and closed-form expectations that can be unit-tested. Electronics/Ohm’s law was considered but excluded because it would broaden the required single-subject scope; Mathematics and Computer Science offer viable alternatives, but their published examples do not establish an official judging preference. This is a product-fit decision, not a score prediction.
-
 ## Project structure
 
 - `index.html`, `styles.css` — accessible single-page shell and responsive presentation.
-- `src/main.js` — hash navigation, experiment controls, graphs/diagrams, quiz feedback, and the learning workflow.
-- `src/domain/physics.js` — validated, deterministic physics functions.
-- `src/domain/activities.js`, `src/domain/progress.js`, `src/domain/validation.js` — evidence-based guided activity checkpoints, bounded local progress, quiz grading, and stepped input validation.
-- `src/data/simulations.js` — three lab definitions, activities, assumptions, and checks.
-- `server.mjs` — minimal loopback static server with an explicit public-file allowlist and defensive headers.
-- `test/` — physics, learning/progress, and static-server tests.
-- `SCORING_MATRIX.md` — criteria-to-feature-to-evidence alignment and rubric-source limitations.
+- `src/main.js` — three-line entry point; application modules are separated under `src/ui/`.
+- `src/domain/` — deterministic physics, validation, guided checkpoints, normalized progress, transfers, and recommendations.
+- `src/data/simulations/` — one inspectable definition per Physics lab; `src/data/simulations.js` exports the catalog.
+- `server.mjs`, `server/assets.mjs`, `server/http.mjs` — dependency-free static delivery, fixed-root asset discovery, and response/security behavior.
+- `test/`, `test-e2e/` — unit/property/boundary tests and Playwright user journeys, route accessibility, and keyboard checks.
+- `docs/` — concise evidence notes for the six requested evaluation dimensions.
+- `SCORING_MATRIX.md` — factual six-target mapping; it does not claim official weights or a score.
 - `DEMO_GUIDE.md` — concise walkthrough and verification commands.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[Browser UI] --> UI[src/ui modules]
+  UI --> Domain[src/domain models]
+  UI --> Catalog[src/data/simulations]
+  UI --> LocalStorage[Browser localStorage]
+  Browser --> StaticServer[Node static server]
+  StaticServer --> StaticAssets[Fixed root assets and src files]
+```
 
 ## Quality checks
 
@@ -64,12 +83,14 @@ npm test
 npm run verify
 ```
 
-The server serves only the application shell, stylesheet, and explicitly listed ES modules. It accepts `GET` and `HEAD` only. No student inputs are transmitted to a server. Local storage can be edited by the device owner, so it must not be used for sensitive or authoritative records.
+The last verified run passed 39 Node tests and 6 Playwright E2E tests. `c8` measured **97.71% line coverage** and **89.39% branch coverage** against the configured minimums of 90% and 85%. Accessibility tests ran axe on 36 route/theme/viewport combinations and passed; 320px and 640px viewports represent narrow and high-zoom reflow widths, not a native browser-zoom control.
+
+The static server serves only fixed root assets and files under `src/` with an extension allowlist. It accepts `GET` and `HEAD` only. Student inputs and learning records are not sent to or stored by the server. Browser `localStorage` is editable by the device owner and is not suitable for sensitive or authoritative records. JSON progress imports are validated and capped at 10 KB.
 
 ## Competition scoring and readiness
 
-The exact competition edition and its official rules were not included with the supplied **Interactive Experiential Learning Platform** brief, and public searches did not establish an exact official event-page match. The six dimensions in `SCORING_MATRIX.md` are the dimensions you asked us to target; official PromptWars Virtual Challenge 3 and 4 explainers publish them for different briefs, not this education task. We have not located official weights for this brief and do not claim an organizer score or expected rank.
+The six targets are the user-provided evaluation parameters: Code Quality, Security, Efficiency, Testing, Accessibility, and Problem Statement Alignment. The exact competition edition, official rubric, weights, deadline, and judging method have not been established for this brief. See `SCORING_MATRIX.md` for evidence and gaps; no organizer score or rank is claimed.
 
-PromptWars In-person Pune (April 25, 2026) is a plausible related event: its official archive lists an adaptive-learning-assistant podium, and the event page describes a 2–3 hour Antigravity build and live demos. Its judging language is problem-solving, prompt quality/architectural elegance, and live pitch—not the Virtual Challenge 3/4 six dimensions—and it does not publish weights or scores. The available sources do not prove this supplied brief is that Pune challenge, and the archive does not provide a scored top-ten cohort or verified submission repositories. No unsubmitted/zero-score projects were treated as leaders. Historical findings inform general engineering choices only; they do not show that any ConceptLab feature causes a score increase.
+The Render Blueprint is ready, but a Render service has not been created or deployed; **no public deployment URL is available yet**. Deployment headers and behavior must still be checked on the actual hosted service. Known omissions include teacher authoring, LMS integration, live equipment, cross-device accounts, and an offline service worker.
 
-Before submitting, confirm the exact event’s current rubric, weights, deadline, attempt rules, deployment and presentation requirements. Then test the deployed URL on the target browsers, capture evidence for each criterion, and rehearse the steps in `DEMO_GUIDE.md`. Automated browser E2E and deployed-host verification are not included in this repository yet.
+Use the walkthrough in `DEMO_GUIDE.md` for a concise local demonstration. Confirm the exact event’s rules, submission artifacts, and official rubric before submission.

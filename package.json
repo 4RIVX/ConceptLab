@@ -8,7 +8,7 @@
     "start": "node server.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check README.md SCORING_MATRIX.md DEMO_GUIDE.md SECURITY.md index.html 404.html styles.css server.mjs render.yaml package.json eslint.config.js playwright.config.js tsconfig.json src server test test-e2e scripts .github",
+    "format:check": "prettier --check README.md SCORING_MATRIX.md DEMO_GUIDE.md SECURITY.md CONTRIBUTING.md index.html 404.html styles.css server.mjs render.yaml package.json eslint.config.js playwright.config.js tsconfig.json src server test test-e2e scripts .github docs",
     "test": "c8 --check-coverage --lines 90 --branches 85 --reporter=text node --test",
     "pretest:e2e": "node scripts/install-playwright-browser.js",
     "test:e2e": "playwright test",

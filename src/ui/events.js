@@ -16,15 +16,10 @@ import { refreshLabResults } from "./lab-view.js";
 import { gradeQuiz } from "./quiz.js";
 import { resolveRoute } from "./router.js";
 import { formatNumber } from "./dom.js";
-import {
-  advanceTour,
-  clearSessionState,
-  ensureControls,
-  saveProgress,
-  skipTour,
-} from "./state.js";
+import { clearSessionState, ensureControls, saveProgress } from "./state.js";
 import { handleChange, handleInput } from "./input-events.js";
 import { downloadProgress } from "./progress-actions.js";
+import { advanceFirstVisitTour, skipFirstVisitTour } from "./tour-actions.js";
 
 /** @typedef {import("./state.js").AppState} AppState */
 /** @typedef {import("../domain/progress.js").ProgressData} ProgressData */
@@ -230,22 +225,6 @@ function clearProgress(context) {
 function focusElement(selector) {
   const element = document.querySelector(selector);
   if (element instanceof HTMLElement) element.focus();
-}
-
-/** @param {EventContext} context @returns {void} */
-function advanceFirstVisitTour(context) {
-  advanceTour(context.state);
-  context.render();
-  focusElement(
-    context.state.tourStep < 0 ? "#search-input" : '[data-action="next-tour"]',
-  );
-}
-
-/** @param {EventContext} context @returns {void} */
-function skipFirstVisitTour(context) {
-  skipTour(context.state);
-  context.render();
-  focusElement("#search-input");
 }
 
 /** @type {Map<string, ActionHandler>} */

@@ -107,7 +107,6 @@ function renderHeroArt() {
     "div",
     {
       className: "hero-art",
-      "aria-label": "Illustration of a physics experiment trajectory",
     },
     [
       el("div", { className: "art-label art-label-top" }, ["OBSERVE ↗"]),
