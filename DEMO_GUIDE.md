@@ -1,0 +1,29 @@
+# ConceptLab demo path
+
+## Start the application
+
+Requires Node.js 20 or newer. No package install or API key is needed.
+
+```powershell
+npm run start
+```
+
+Open `http://127.0.0.1:4173`.
+
+## Five-minute walkthrough
+
+1. **Explore:** On the library, point out that all three entries are Physics concepts with topic, difficulty, and time estimates. Search `motion`, then use the difficulty filter and show the empty state with a search that has no match.
+2. **Predict before calculating:** Open **Projectile motion**, set the angle to 30°, enter a range estimate, save it, and run those same settings to see a valid prediction comparison. If any input changes, the saved estimate is marked as belonging to different settings.
+3. **Observe cause and effect:** Use the sliders and numeric fields. Point out that the trajectory, range, height, time, and explanation are recalculated from the same deterministic model. Reset the inputs.
+4. **Investigate:** Keep launch height at 0 m; save a prediction at 30° and run it, then run 45° and 60° at the same speed. Show that each checkpoint is recorded, then complete the activity and answer both knowledge checks; show that answers have explanations.
+5. **Compare concepts:** Open **Force & acceleration**, reverse the sign of the net force, and show the force arrow and signed velocity graph. Open **Pendulum motion**, compare the 1 kg and 3 kg runs at the same length and angle, then double the length and compare the period.
+6. **Show persistence and boundaries:** Open **My progress**, show the locally recorded activity/quiz/run totals, then note that progress is stored only in this browser and there is no login, analytics, AI service, or live physics equipment.
+
+## Verification commands
+
+```powershell
+npm test
+npm run check
+```
+
+The local server binds to loopback (`127.0.0.1`) by default. Set `PORT=0` to let the operating system choose an available port, or set a preferred port in a compatible shell. The server prints the exact URL; the application itself makes no remote requests.
