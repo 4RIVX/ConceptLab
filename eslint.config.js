@@ -18,6 +18,8 @@ const browserGlobals = [
   "confirm",
   "localStorage",
   "requestAnimationFrame",
+  "TextEncoder",
+  "Blob",
 ];
 const nodeGlobals = [
   "process",

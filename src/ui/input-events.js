@@ -1,13 +1,17 @@
 import { getSimulation, SIMULATIONS } from "../data/simulations.js";
+import {
+  MAX_PROGRESS_IMPORT_BYTES,
+  importProgress,
+} from "../domain/progress-transfer.js";
 import { isSteppedValueInRange } from "../domain/validation.js";
 import { formatNumber } from "./dom.js";
 import { updateLibraryCards } from "./library-view.js";
 import { refreshLabResults } from "./lab-view.js";
-import { ensureControls } from "./state.js";
+import { clearSessionState, ensureControls, saveProgress } from "./state.js";
 
 /** @typedef {import("./state.js").AppState} AppState */
 /** @typedef {import("../domain/progress.js").ProgressData} ProgressData */
-/** @typedef {{ app: HTMLElement, state: AppState, progress: ProgressData }} InputContext */
+/** @typedef {{ app: HTMLElement, state: AppState, progress: ProgressData, render: (focusHeading?: boolean) => void }} InputContext */
 
 /** @param {Event} event @param {InputContext} context @returns {void} */
 export function handleInput(event, context) {
@@ -107,6 +111,13 @@ function clearControlError(key) {
 
 /** @param {Event} event @param {InputContext} context @returns {void} */
 export function handleChange(event, context) {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.id === "progress-import"
+  ) {
+    importSelectedProgress(event.target, context);
+    return;
+  }
   if (!(
     event.target instanceof HTMLInputElement ||
     event.target instanceof HTMLSelectElement
@@ -125,6 +136,39 @@ export function handleChange(event, context) {
   const answer = event.target.closest("[data-answer-simulation]");
   if (answer instanceof HTMLInputElement)
     saveSelectedAnswer(answer, context.state);
+}
+
+/** @param {HTMLInputElement} input @param {InputContext} context @returns {void} */
+function importSelectedProgress(input, context) {
+  const file = input.files?.[0];
+  if (file) void readAndImportProgress(file, context);
+}
+
+/** @param {File} file @param {InputContext} context @returns {Promise<void>} */
+async function readAndImportProgress(file, context) {
+  const feedback = document.querySelector("#progress-transfer-feedback");
+  try {
+    if (file.size > MAX_PROGRESS_IMPORT_BYTES)
+      throw new RangeError("Choose a progress file no larger than 10 KB.");
+    const imported = importProgress(await file.text());
+    if (
+      !window.confirm(
+        "Replace the progress saved in this browser with this imported notebook?",
+      )
+    )
+      return;
+    Object.assign(context.progress, imported);
+    clearSessionState(context.state);
+    context.state.runCounts = { ...imported.runCounts };
+    saveProgress(context.progress, context.state);
+    context.render();
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to read this progress file.";
+    if (feedback) feedback.textContent = message;
+  }
 }
 
 /** @param {HTMLInputElement} answer @param {AppState} state */

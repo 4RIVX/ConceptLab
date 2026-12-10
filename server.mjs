@@ -48,6 +48,18 @@ const publicFiles = new Map([
     ["src/domain/model.js", "text/javascript; charset=utf-8"],
   ],
   [
+    "/src/domain/progress-transfer.js",
+    ["src/domain/progress-transfer.js", "text/javascript; charset=utf-8"],
+  ],
+  [
+    "/src/domain/progress-normalization.js",
+    ["src/domain/progress-normalization.js", "text/javascript; charset=utf-8"],
+  ],
+  [
+    "/src/domain/recommendations.js",
+    ["src/domain/recommendations.js", "text/javascript; charset=utf-8"],
+  ],
+  [
     "/src/ui/about-view.js",
     ["src/ui/about-view.js", "text/javascript; charset=utf-8"],
   ],
@@ -98,6 +110,14 @@ const publicFiles = new Map([
   [
     "/src/ui/prediction-view.js",
     ["src/ui/prediction-view.js", "text/javascript; charset=utf-8"],
+  ],
+  [
+    "/src/ui/recommendation-view.js",
+    ["src/ui/recommendation-view.js", "text/javascript; charset=utf-8"],
+  ],
+  [
+    "/src/ui/progress-actions.js",
+    ["src/ui/progress-actions.js", "text/javascript; charset=utf-8"],
   ],
 ]);
 

@@ -1,5 +1,7 @@
 import { el } from "./dom.js";
 import { storageNoticeText } from "./state.js";
+import { getNextBestStep } from "../domain/recommendations.js";
+import { renderRecommendationCard } from "./recommendation-view.js";
 
 /** @typedef {import("../data/simulations.js").SimulationDefinition} SimulationDefinition */
 /** @typedef {import("../domain/progress.js").ProgressData} ProgressData */
@@ -101,6 +103,38 @@ function renderEmptyProgress() {
   ]);
 }
 
+/** @returns {HTMLElement} */
+function renderProgressTransfer() {
+  return el("div", { className: "progress-transfer" }, [
+    el("h3", {}, ["Move your notebook"]),
+    el("p", {}, [
+      "Import a version 1 JSON export up to 10 KB. Imported data replaces this browser’s saved progress after confirmation.",
+    ]),
+    el(
+      "button",
+      {
+        className: "text-button",
+        type: "button",
+        "data-action": "export-progress",
+      },
+      ["Export progress as JSON"],
+    ),
+    el(
+      "label",
+      { className: "import-progress-label", for: "progress-import" },
+      [
+        "Import progress JSON",
+        el("input", {
+          id: "progress-import",
+          type: "file",
+          accept: ".json,application/json",
+        }),
+      ],
+    ),
+    el("p", { id: "progress-transfer-feedback", role: "status" }),
+  ]);
+}
+
 /** @param {ProgressData} progress @param {SimulationDefinition[]} simulations @param {AppState} state */
 function renderProgressList(progress, simulations, state) {
   const rows = simulations.map((simulation) =>
@@ -112,8 +146,10 @@ function renderProgressList(progress, simulations, state) {
       el("h2", {}, ["Keep exploring."]),
       el("a", { href: "#library" }, ["Browse all →"]),
     ]),
+    renderRecommendationCard(getNextBestStep(progress, simulations)),
     emptyState,
     el("div", { className: "progress-list" }, rows),
+    renderProgressTransfer(),
     el("p", { className: "storage-notice", id: "storage-notice" }, [
       storageNoticeText(state),
     ]),
@@ -125,7 +161,7 @@ function renderProgressList(progress, simulations, state) {
         "data-action": "clear-progress",
         "data-focus-key": "clear-progress",
       },
-      ["Clear my progress"],
+      ["Reset my progress"],
     ),
   ]);
 }

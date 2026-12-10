@@ -29,13 +29,14 @@ test("progress updates preserve unique completed activities and best quiz result
   let progress = emptyProgress();
   progress = completeActivity(progress, "projectile");
   progress = completeActivity(progress, "projectile");
-  progress = recordRun(progress);
+  progress = recordRun(progress, "projectile");
   progress = recordQuiz(progress, "projectile", 1, 2);
   progress = recordQuiz(progress, "projectile", 2, 2);
   progress = recordQuiz(progress, "projectile", 0, 2);
 
   assert.deepEqual(progress.completedActivities, ["projectile"]);
   assert.equal(progress.totalRuns, 1);
+  assert.deepEqual(progress.runCounts, { projectile: 1 });
   assert.deepEqual(progress.bestQuizzes.projectile, {
     correct: 2,
     total: 2,
@@ -48,6 +49,7 @@ test("untrusted or malformed stored progress is normalized to safe bounded data"
     version: 1,
     completedActivities: ["projectile", "../secret", 7, "projectile"],
     totalRuns: 1000000,
+    runCounts: { projectile: 100000, "../bad": 5, forces: -1 },
     bestQuizzes: {
       "<script>": { correct: 100, total: 2, attempts: 1 },
       forces: { correct: 1, total: 2, attempts: 2 },
@@ -56,6 +58,7 @@ test("untrusted or malformed stored progress is normalized to safe bounded data"
 
   assert.deepEqual(result.completedActivities, ["projectile"]);
   assert.equal(result.totalRuns, 9999);
+  assert.deepEqual(result.runCounts, { projectile: 9999 });
   assert.deepEqual(result.bestQuizzes, {
     forces: { correct: 1, total: 2, attempts: 2 },
   });

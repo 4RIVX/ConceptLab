@@ -1,108 +1,12 @@
+import { emptyProgress, normalizeProgress } from "./progress-normalization.js";
+
+export { emptyProgress, normalizeProgress };
+
 export const PROGRESS_STORAGE_KEY = "conceptlab-progress-v1";
 
 /** @typedef {{ correct: number, total: number, attempts: number }} QuizBest */
-/** @typedef {{ version: 1, completedActivities: string[], bestQuizzes: Record<string, QuizBest>, totalRuns: number }} ProgressData */
+/** @typedef {{ version: 1, completedActivities: string[], bestQuizzes: Record<string, QuizBest>, runCounts: Record<string, number>, totalRuns: number }} ProgressData */
 /** @typedef {{ getItem(key: string): string | null, setItem(key: string, value: string): void }} ProgressStorage */
-/** @typedef {Record<string, unknown>} UnknownRecord */
-
-/** @param {unknown} value @returns {value is UnknownRecord} */
-function isRecord(value) {
-  return Boolean(value && typeof value === "object" && !Array.isArray(value));
-}
-
-/** @param {unknown} value @returns {value is UnknownRecord & { version: 1 }} */
-function hasSupportedVersion(value) {
-  return isRecord(value) && value.version === 1;
-}
-
-/** @param {unknown} value @returns {string[]} */
-function normalizeActivityIds(value) {
-  if (!Array.isArray(value)) return [];
-  return [
-    ...new Set(
-      value.filter(
-        (id) => typeof id === "string" && /^[a-z0-9-]{1,60}$/.test(id),
-      ),
-    ),
-  ].slice(0, 50);
-}
-
-/** @param {string} id @returns {boolean} */
-function isValidQuizId(id) {
-  return /^[a-z0-9-]{1,60}$/.test(id);
-}
-
-/** @param {number} correct @param {number} total @returns {boolean} */
-function hasValidQuizScores(correct, total) {
-  return (
-    Number.isInteger(correct) &&
-    Number.isInteger(total) &&
-    total > 0 &&
-    correct >= 0 &&
-    correct <= total
-  );
-}
-
-/** @param {number} attempts @returns {boolean} */
-function hasValidAttemptCount(attempts) {
-  return Number.isInteger(attempts) && attempts >= 1;
-}
-
-/** @param {unknown} result @returns {result is UnknownRecord & QuizBest} */
-function isValidQuizResult(result) {
-  if (!isRecord(result)) return false;
-  const { correct, total, attempts } = result;
-  if (
-    typeof correct !== "number" ||
-    typeof total !== "number" ||
-    typeof attempts !== "number"
-  )
-    return false;
-  return hasValidQuizScores(correct, total) && hasValidAttemptCount(attempts);
-}
-
-/** @param {unknown} value @returns {Record<string, QuizBest>} */
-function normalizeQuizResults(value) {
-  /** @type {Record<string, QuizBest>} */
-  const bestQuizzes = {};
-  if (!isRecord(value)) return bestQuizzes;
-  for (const [id, result] of Object.entries(value)) {
-    if (!isValidQuizId(id) || !isValidQuizResult(result)) continue;
-    bestQuizzes[id] = {
-      correct: Math.min(result.correct, 20),
-      total: Math.min(result.total, 20),
-      attempts: Math.min(result.attempts, 9999),
-    };
-  }
-  return bestQuizzes;
-}
-
-/** @param {unknown} value @returns {number} */
-function normalizeRunCount(value) {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0
-    ? Math.min(value, 9999)
-    : 0;
-}
-
-/** @returns {ProgressData} */
-export function emptyProgress() {
-  return { version: 1, completedActivities: [], bestQuizzes: {}, totalRuns: 0 };
-}
-
-/**
- * Converts untrusted persisted data into the bounded progress schema.
- * @param {unknown} value - Parsed data from browser storage or an import.
- * @returns {ProgressData} Safe version-one progress, or an empty record.
- */
-export function normalizeProgress(value) {
-  if (!hasSupportedVersion(value)) return emptyProgress();
-  return {
-    version: 1,
-    completedActivities: normalizeActivityIds(value.completedActivities),
-    bestQuizzes: normalizeQuizResults(value.bestQuizzes),
-    totalRuns: normalizeRunCount(value.totalRuns),
-  };
-}
 
 /**
  * Reads and normalizes progress without allowing storage failures to break the app.
@@ -150,9 +54,21 @@ export function completeActivity(progress, activityId) {
   });
 }
 
-/** @param {ProgressData} progress @returns {ProgressData} */
-export function recordRun(progress) {
-  return normalizeProgress({ ...progress, totalRuns: progress.totalRuns + 1 });
+/** @param {string} simulationId @returns {boolean} */
+function isValidSimulationId(simulationId) {
+  return /^[a-z0-9-]{1,60}$/.test(simulationId);
+}
+
+/** @param {ProgressData} progress @param {string} simulationId @returns {ProgressData} */
+export function recordRun(progress, simulationId) {
+  if (!isValidSimulationId(simulationId))
+    throw new RangeError("A valid simulation ID is required.");
+  const currentCount = progress.runCounts[simulationId] ?? 0;
+  return normalizeProgress({
+    ...progress,
+    runCounts: { ...progress.runCounts, [simulationId]: currentCount + 1 },
+    totalRuns: progress.totalRuns + 1,
+  });
 }
 
 /** @param {QuizBest | undefined} previous @param {number} correct @param {number} total @returns {QuizBest} */

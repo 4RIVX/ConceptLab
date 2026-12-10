@@ -9,6 +9,7 @@ import { readProgress, writeProgress } from "../domain/progress.js";
 
 /** @returns {{ state: AppState, progress: ProgressData }} */
 export function createAppState() {
+  const progress = readProgress();
   return {
     state: {
       controls: {},
@@ -16,12 +17,12 @@ export function createAppState() {
       activityObservations: {},
       selectedAnswers: {},
       quizResults: {},
-      runCounts: {},
+      runCounts: { ...progress.runCounts },
       storageAvailable: true,
       search: "",
       difficulty: "All levels",
     },
-    progress: readProgress(),
+    progress,
   };
 }
 

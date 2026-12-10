@@ -1,5 +1,7 @@
 import { el, html, svgEl } from "./dom.js";
 import { filterSimulations } from "./library-search.js";
+import { getNextBestStep } from "../domain/recommendations.js";
+import { renderRecommendationCard } from "./recommendation-view.js";
 export { filterSimulations };
 
 /** @typedef {import("../data/simulations.js").SimulationDefinition} SimulationDefinition */
@@ -194,6 +196,7 @@ function renderLibrarySection(state, simulations, progress) {
       "aria-labelledby": "library-title",
     },
     [
+      renderRecommendationCard(getNextBestStep(progress, simulations)),
       renderLibraryHeading(),
       renderLibraryToolbar(state, count),
       el(

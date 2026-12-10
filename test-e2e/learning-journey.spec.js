@@ -90,6 +90,41 @@ async function finishPendulum(page) {
   ]);
 }
 
+/** @param {import("@playwright/test").Page} page */
+async function verifyProgressTransfer(page) {
+  const downloadEvent = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export progress as JSON" }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe("conceptlab-progress.json");
+  const downloadPath = await download.path();
+  if (!downloadPath)
+    throw new Error("Progress export did not create a downloadable file.");
+  await page.evaluate(() =>
+    localStorage.setItem("conceptlab-progress-v1", "not-json"),
+  );
+  await page.reload();
+  await expect(page.getByText(/your notebook is empty/i)).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("#progress-import").setInputFiles(downloadPath);
+  await expect(page.locator(".progress-stat strong").first()).toHaveText(
+    "3 / 3",
+  );
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Reset my progress" }).click();
+  await expect(page.locator(".progress-stat strong").first()).toHaveText(
+    "3 / 3",
+  );
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Reset my progress" }).click();
+  await expect(page.locator(".progress-stat strong").first()).toHaveText(
+    "0 / 3",
+  );
+  await page.reload();
+  await expect(page.locator(".progress-stat strong").first()).toHaveText(
+    "0 / 3",
+  );
+}
+
 test("learner completes three labs, saves progress, and recovers from corrupt storage", async ({
   page,
 }) => {
@@ -116,10 +151,5 @@ test("learner completes three labs, saves progress, and recovers from corrupt st
   await expect(page.locator(".progress-stat strong").first()).toHaveText(
     "3 / 3",
   );
-
-  await page.evaluate(() =>
-    localStorage.setItem("conceptlab-progress-v1", "not-json"),
-  );
-  await page.reload();
-  await expect(page.getByText(/your notebook is empty/i)).toBeVisible();
+  await verifyProgressTransfer(page);
 });

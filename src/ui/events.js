@@ -18,6 +18,7 @@ import { resolveRoute } from "./router.js";
 import { formatNumber } from "./dom.js";
 import { clearSessionState, ensureControls, saveProgress } from "./state.js";
 import { handleChange, handleInput } from "./input-events.js";
+import { downloadProgress } from "./progress-actions.js";
 
 /** @typedef {import("./state.js").AppState} AppState */
 /** @typedef {import("../domain/progress.js").ProgressData} ProgressData */
@@ -111,7 +112,7 @@ function runExperiment(context, simulation) {
   const result = runSimulationModelForCurrent(simulation, values);
   context.state.runCounts[simulation.id] =
     (context.state.runCounts[simulation.id] ?? 0) + 1;
-  Object.assign(context.progress, recordRun(context.progress));
+  Object.assign(context.progress, recordRun(context.progress, simulation.id));
   context.state.activityObservations[simulation.id] = recordActivityRun({
     simulation,
     observations: context.state.activityObservations[simulation.id] ?? {},
@@ -210,7 +211,7 @@ function retryQuiz(context, simulation) {
 
 /** @param {EventContext} context */
 function clearProgress(context) {
-  if (!window.confirm("Clear all ConceptLab progress saved in this browser?"))
+  if (!window.confirm("Reset all ConceptLab progress saved in this browser?"))
     return;
   Object.assign(context.progress, emptyProgress());
   clearSessionState(context.state);
@@ -233,4 +234,5 @@ const ACTIONS = new Map([
   ["complete-activity", markActivityComplete],
   ["retry-quiz", retryQuiz],
   ["clear-progress", (context) => clearProgress(context)],
+  ["export-progress", (context) => downloadProgress(context.progress)],
 ]);
