@@ -2042,6 +2042,20 @@ input[type="range"] {
   }
   .progress-list-item {
     gap: 9px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .progress-list-item > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .progress-list-item > a {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+  .recommendation-card {
+    align-items: flex-start;
+    flex-direction: column;
   }
   .progress-list-score {
     font-size: 8px;
