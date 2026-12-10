@@ -34,7 +34,7 @@ function renderCard(simulation, index, progress) {
         {
           className: "card-link",
           href: `#lab/${simulation.id}`,
-          "aria-label": `Open ${simulation.title} lab`,
+          "aria-label": `Open lab: ${simulation.title}`,
         },
         ["Open lab →"],
       ),
@@ -162,11 +162,9 @@ function renderLibraryToolbar(state, count) {
       el("span", { className: "visually-hidden" }, ["Filter by difficulty"]),
       renderDifficultyFilter(state),
     ]),
-    el(
-      "span",
-      { className: "result-count", id: "result-count", "aria-live": "polite" },
-      [`${count} ${count === 1 ? "experiment" : "experiments"}`],
-    ),
+    el("span", { className: "result-count", id: "result-count" }, [
+      `${count} ${count === 1 ? "experiment" : "experiments"}`,
+    ]),
   ]);
 }
 

@@ -131,7 +131,7 @@ function renderProgressTransfer() {
         }),
       ],
     ),
-    el("p", { id: "progress-transfer-feedback", role: "status" }),
+    el("p", { id: "progress-transfer-feedback", role: "alert" }),
   ]);
 }
 

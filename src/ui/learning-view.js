@@ -136,7 +136,6 @@ function renderActivityCopy(simulation, steps, readiness, done) {
       {
         className: "activity-feedback",
         id: "activity-feedback",
-        role: "status",
       },
       [message],
     ),

@@ -63,7 +63,7 @@ function renderControl(simulation, control, values) {
       className: "field-error",
       id: `${id}-error`,
       "data-error-for": control.key,
-      "aria-live": "polite",
+      role: "alert",
     }),
   ]);
 }
@@ -125,7 +125,6 @@ function renderPredictionBox(simulation, state, values) {
       {
         className: "prediction-help",
         id: "prediction-feedback",
-        role: "status",
       },
       [predictionHelp(simulation, prediction, values)],
     ),

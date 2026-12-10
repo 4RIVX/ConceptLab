@@ -90,7 +90,7 @@ function renderQuizActions(result) {
       )
     : null;
   const summary = result
-    ? el("div", { className: "quiz-summary", role: "status" }, [
+    ? el("div", { className: "quiz-summary" }, [
         `Best attempt: ${result.correct} / ${result.total}`,
       ])
     : null;
@@ -105,7 +105,7 @@ function renderQuizForm(simulation, result, questions) {
     [
       ...questions,
       ...renderQuizActions(result),
-      el("p", { className: "field-error", id: "quiz-error", role: "status" }),
+      el("p", { className: "field-error", id: "quiz-error", role: "alert" }),
     ],
   );
 }

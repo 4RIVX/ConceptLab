@@ -1,0 +1,105 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const routes = [
+  "/",
+  "/#lab/projectile",
+  "/#lab/forces",
+  "/#lab/pendulum",
+  "/#progress",
+  "/#about",
+];
+
+test("all routes meet axe checks and reflow at small CSS viewports", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  for (const width of [320, 640, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      for (const route of routes) {
+        await page.goto(route);
+        await expect(page.locator("main")).toBeVisible();
+        const results = await new AxeBuilder({ page }).analyze();
+        expect(
+          results.violations,
+          `${route} at ${width}px in ${colorScheme}`,
+        ).toEqual([]);
+        const horizontalOverflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
+        );
+        expect(horizontalOverflow, `${route} overflows at ${width}px`).toBe(
+          false,
+        );
+      }
+    }
+  }
+});
+
+async function tabTo(page, selector, maximumTabs = 50) {
+  for (let count = 0; count < maximumTabs; count += 1) {
+    const focused = await page.evaluate(
+      (target) => document.activeElement?.matches(target) ?? false,
+      selector,
+    );
+    if (focused) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Could not reach ${selector} using keyboard Tab navigation.`);
+}
+
+test("keyboard-only path runs an experiment, completes activity, and answers a quiz", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toHaveClass(/skip-link/);
+  await tabTo(page, 'a[href="#lab/projectile"]');
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#lab-title")).toHaveText("Projectile motion");
+
+  await setNumericByKeyboard(page, "angle", "30");
+  await savePredictionByKeyboard(page, "35.3");
+  await runByKeyboard(page);
+  await setNumericByKeyboard(page, "angle", "45");
+  await savePredictionByKeyboard(page, "40.8");
+  await runByKeyboard(page);
+  await setNumericByKeyboard(page, "angle", "60");
+  await savePredictionByKeyboard(page, "35.3");
+  await runByKeyboard(page);
+  await tabTo(page, '[data-action="complete-activity"]');
+  await page.keyboard.press("Enter");
+  await answerQuizByKeyboard(page);
+  await expect(page.locator(".quiz-summary")).toBeVisible();
+});
+
+async function setNumericByKeyboard(page, key, value) {
+  const selector = `[data-control-number="${key}"]`;
+  await tabTo(page, selector);
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type(value);
+}
+
+async function savePredictionByKeyboard(page, value) {
+  await tabTo(page, "#prediction-input");
+  await page.keyboard.type(value);
+  await tabTo(page, '[data-action="save-prediction"]');
+  await page.keyboard.press("Enter");
+}
+
+async function runByKeyboard(page) {
+  await tabTo(page, '[data-action="run"]');
+  await page.keyboard.press("Enter");
+}
+
+async function answerQuizByKeyboard(page) {
+  await tabTo(page, '[data-answer-question="0"][value="0"]');
+  await page.keyboard.press("ArrowRight");
+  await tabTo(page, '[data-answer-question="1"][value="0"]');
+  await page.keyboard.press("ArrowRight");
+  await tabTo(page, '[type="submit"]');
+  await page.keyboard.press("Enter");
+}
